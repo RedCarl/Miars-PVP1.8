@@ -63,6 +63,8 @@ public class MiarsMegaWalls extends JavaPlugin {
             regListener(new GamePlayerListener());
             log("正在注册职业...");
             ClassesManager.registerAll();
+            log("正在启动玩家数据清理任务...");
+            cn.mcarl.miars.megawalls.game.manager.GamePlayerManager.getInstance().startCleanupTask();
         }
 
         log("正在初始化 ScoreBoard 数据...");
@@ -89,6 +91,12 @@ public class MiarsMegaWalls extends JavaPlugin {
     public void onDisable() {
         log(getName() + " " + getDescription().getVersion() + " 开始卸载...");
         long startTime = System.currentTimeMillis();
+
+        if ("GAME".equals(PluginConfig.MODE.get())) {
+            log("正在停止所有清理任务...");
+            cn.mcarl.miars.megawalls.game.manager.GamePlayerManager.getInstance().stopCleanupTask();
+            cn.mcarl.miars.megawalls.game.manager.ScoreBoardManager.getInstance().stopAllTasks();
+        }
 
         log("卸载监听器...");
         Bukkit.getServicesManager().unregisterAll(this);

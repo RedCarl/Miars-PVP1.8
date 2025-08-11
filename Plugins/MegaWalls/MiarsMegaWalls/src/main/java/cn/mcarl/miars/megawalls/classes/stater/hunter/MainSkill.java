@@ -56,17 +56,19 @@ public class MainSkill extends Skill {
 
    @Override
    public boolean use(GamePlayer gamePlayer, ClassesStats classesStats) {
-      if (Hunter.skill.getOrDefault(gamePlayer, 0) > 0) {
+      Hunter hunter = (Hunter) this.getClasses();
+      if (hunter.getSkillMap().getOrDefault(gamePlayer, 0) > 0) {
          return false;
       } else {
          gamePlayer.playSound(Sound.ORB_PICKUP, 1.0F, 1.0F);
-         Hunter.skill.put(gamePlayer, (int)this.getAttribute(this.getPlayerLevel(gamePlayer)));
+         hunter.getSkillMap().put(gamePlayer, (int)this.getAttribute(this.getPlayerLevel(gamePlayer)));
          return true;
       }
    }
 
    @Override
    public String getSkillTip(GamePlayer gamePlayer) {
-      return this.getClasses().getNameColor() + "&l" + this.getName() + " " + (Hunter.skill.getOrDefault(gamePlayer, 0) == 0 ? (gamePlayer.getEnergy() == 100 ? "&8[&a&l✔&8]" : "&8[&c&l✘&8]") : "&e&l" + Hunter.skill.get(gamePlayer));
+      Hunter hunter = (Hunter) this.getClasses();
+      return this.getClasses().getNameColor() + "&l" + this.getName() + " " + (hunter.getSkillMap().getOrDefault(gamePlayer, 0) == 0 ? (gamePlayer.getEnergy() == 100 ? "&8[&a&l✔&8]" : "&8[&c&l✘&8]") : "&e&l" + hunter.getSkillMap().get(gamePlayer));
    }
 }

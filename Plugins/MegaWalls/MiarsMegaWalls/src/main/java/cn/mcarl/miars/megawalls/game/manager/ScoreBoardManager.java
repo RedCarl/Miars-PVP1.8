@@ -20,6 +20,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @Author: carl0
@@ -31,25 +32,91 @@ public class ScoreBoardManager {
         return instance;
     }
 
-    private final Map<UUID, FastBoard> boards = new HashMap<>();
-
+    private final Map<UUID, FastBoard> boards = new ConcurrentHashMap<>();
+    private BukkitRunnable gameTickTask;
+    private BukkitRunnable scoreBoardTask;
+    
     public void init(){
-        tick();
+        startGameTicker();
+        startScoreBoardUpdater();
     }
     private static final SimpleDateFormat simpleDateFormat = new SimpleDateFormat("dd/MM/yy");
 
-    public void tick(){
-        new BukkitRunnable() {
+    /**
+     * 启动游戏逻辑计时器，每秒执行一次
+     */
+    private void startGameTicker() {
+        if (gameTickTask != null) {
+            gameTickTask.cancel();
+        }
+        gameTickTask = new BukkitRunnable() {
             @Override
             public void run() {
-                if (GameManager.getInstance().getGameInfo()!=null){
+                if (GameManager.getInstance().getGameInfo() != null) {
                     GameManager.getInstance().tick();
                 }
+            }
+        };
+        gameTickTask.runTaskTimer(MiarsCore.getInstance(), 0, 20);
+    }
+    
+    /**
+     * 启动计分板更新器，每2秒执行一次以减少性能消耗
+     */
+    private void startScoreBoardUpdater() {
+        if (scoreBoardTask != null) {
+            scoreBoardTask.cancel();
+        }
+        scoreBoardTask = new BukkitRunnable() {
+            @Override
+            public void run() {
+                // 清理离线玩家的计分板
+                cleanupOfflinePlayerBoards();
+                // 更新在线玩家的计分板
                 for (FastBoard board : boards.values()) {
-                    updateBoard(board);
+                    if (board.getPlayer().isOnline()) {
+                        updateBoard(board);
+                    }
                 }
             }
-        }.runTaskTimer(MiarsCore.getInstance(),0,20);
+        };
+        scoreBoardTask.runTaskTimer(MiarsCore.getInstance(), 0, 40); // 每2秒更新一次
+    }
+    
+    /**
+     * 清理离线玩家的计分板数据
+     */
+    private void cleanupOfflinePlayerBoards() {
+        boards.entrySet().removeIf(entry -> !entry.getValue().getPlayer().isOnline());
+    }
+    
+    /**
+     * 停止所有计时器任务
+     */
+    public void stopAllTasks() {
+        if (gameTickTask != null) {
+            gameTickTask.cancel();
+            gameTickTask = null;
+        }
+        if (scoreBoardTask != null) {
+            scoreBoardTask.cancel();
+            scoreBoardTask = null;
+        }
+    }
+    
+    /**
+     * 清理所有数据
+     */
+    public void cleanup() {
+        stopAllTasks();
+        boards.clear();
+    }
+
+    @Deprecated
+    public void tick(){
+        // 保留此方法以兼容现有代码，但不再使用
+        startGameTicker();
+        startScoreBoardUpdater();
     }
 
     private void updateBoard(FastBoard board) {
