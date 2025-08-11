@@ -73,7 +73,8 @@ public class SecondSkill extends Skill {
 
    @Override
    public boolean use(GamePlayer gamePlayer, ClassesStats classesStats) {
-      if (Hunter.skill2Cooldown.getOrDefault(gamePlayer, 0) > 0) {
+      Hunter hunter = (Hunter) this.getClasses();
+      if (hunter.getSkill2CooldownMap().getOrDefault(gamePlayer, 0) > 0) {
          return false;
       } else {
          try {
@@ -87,13 +88,14 @@ public class SecondSkill extends Skill {
          } catch (Exception var6) {
          }
 
-         Hunter.skill2Cooldown.put(gamePlayer, 4);
+         hunter.getSkill2CooldownMap().put(gamePlayer, 4);
          return true;
       }
    }
 
    @Override
    public String getSkillTip(GamePlayer gamePlayer) {
-      return this.getClasses().getNameColor() + "&l" + this.getName() + " " + ((Integer)Hunter.skill2Cooldown.getOrDefault(gamePlayer, 0) == 0 ? "&8[&a&l✔&8]" : "&c&l" + Hunter.skill2Cooldown.get(gamePlayer) + "秒");
+      Hunter hunter = (Hunter) this.getClasses();
+      return this.getClasses().getNameColor() + "&l" + this.getName() + " " + (hunter.getSkill2CooldownMap().getOrDefault(gamePlayer, 0) == 0 ? "&8[&a&l✔&8]" : "&c&l" + hunter.getSkill2CooldownMap().get(gamePlayer) + "秒");
    }
 }

@@ -67,9 +67,10 @@ public class ThirdSkill extends Skill {
 
    @Override
    public boolean use(GamePlayer gamePlayer, ClassesStats classesStats) {
-      if (Hunter.skill3Cooldown.getOrDefault(gamePlayer, 0) > 0) {
+      Hunter hunter = (Hunter) this.getClasses();
+      if (hunter.getSkill3CooldownMap().getOrDefault(gamePlayer, 0) > 0) {
          return false;
-      } else if (Hunter.skill3Seconds.getOrDefault(gamePlayer, 0) > 0) {
+      } else if (hunter.getSkill3SecondsMap().getOrDefault(gamePlayer, 0) > 0) {
          return false;
       } else {
          List<Entry<String, PotionEffect>> list = new ArrayList<>(potions.entrySet());
@@ -77,15 +78,16 @@ public class ThirdSkill extends Skill {
          Player player = gamePlayer.getPlayer();
          player.addPotionEffect(entry.getValue());
          player.sendMessage("&a你的自然之力技能让你获得&e" + entry.getKey() + "&a效果。");
-         Hunter.skill3.put(gamePlayer, entry.getKey());
-         Hunter.skill3Seconds.put(gamePlayer, entry.getValue().getDuration() / 20);
-         Hunter.skill3Cooldown.put(gamePlayer, (int)this.getAttribute(this.getPlayerLevel(gamePlayer)));
+         hunter.getSkill3Map().put(gamePlayer, entry.getKey());
+         hunter.getSkill3SecondsMap().put(gamePlayer, entry.getValue().getDuration() / 20);
+         hunter.getSkill3CooldownMap().put(gamePlayer, (int)this.getAttribute(this.getPlayerLevel(gamePlayer)));
          return true;
       }
    }
 
    @Override
    public String getSkillTip(GamePlayer gamePlayer) {
-      return this.getClasses().getNameColor() + "&l" + this.getName() + " " + (Hunter.skill3.containsKey(gamePlayer) ? "&7(" + (String)Hunter.skill3.get(gamePlayer) + ") &e&l" + Hunter.skill3Seconds.get(gamePlayer) : "&c&l" + Hunter.skill3Cooldown.getOrDefault(gamePlayer, 0) + "秒");
+      Hunter hunter = (Hunter) this.getClasses();
+      return this.getClasses().getNameColor() + "&l" + this.getName() + " " + (hunter.getSkill3Map().containsKey(gamePlayer) ? "&7(" + hunter.getSkill3Map().get(gamePlayer) + ") &e&l" + hunter.getSkill3SecondsMap().get(gamePlayer) : "&c&l" + hunter.getSkill3CooldownMap().getOrDefault(gamePlayer, 0) + "秒");
    }
 }

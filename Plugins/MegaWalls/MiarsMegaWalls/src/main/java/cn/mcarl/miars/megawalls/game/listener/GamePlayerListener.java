@@ -94,6 +94,17 @@ public class GamePlayerListener implements Listener {
     @EventHandler
     public void PlayerQuitEvent(PlayerQuitEvent e){
         Player player = e.getPlayer();
+        GamePlayer gamePlayer = GamePlayerManager.getInstance().getGamePlayer(player);
+
+        // 清理Hunter职业技能数据
+        if (gamePlayer != null) {
+            Classes selectedClass = ClassesManager.getSelected(gamePlayer);
+            if (selectedClass instanceof cn.mcarl.miars.megawalls.classes.stater.hunter.Hunter) {
+                cn.mcarl.miars.megawalls.classes.stater.hunter.Hunter hunter = 
+                    (cn.mcarl.miars.megawalls.classes.stater.hunter.Hunter) selectedClass;
+                hunter.clearPlayerSkillData(gamePlayer);
+            }
+        }
 
         // 清除玩家身份
         GamePlayerManager.getInstance().removeGamePlayer(player);

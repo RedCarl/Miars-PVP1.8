@@ -28,11 +28,12 @@ import org.bukkit.util.Vector;
 import java.util.*;
 
 public class Hunter extends Classes {
-   public static final Map<GamePlayer, Integer> skill = new HashMap();
-   public static final Map<GamePlayer, Integer> skill2Cooldown = new HashMap();
-   public static final Map<GamePlayer, Integer> skill3Cooldown = new HashMap();
-   public static final Map<GamePlayer, String> skill3 = new HashMap();
-   public static final Map<GamePlayer, Integer> skill3Seconds = new HashMap();
+   // 使用实例变量替代静态变量，防止内存泄漏
+   private final Map<GamePlayer, Integer> skill = new HashMap<>();
+   private final Map<GamePlayer, Integer> skill2Cooldown = new HashMap<>();
+   private final Map<GamePlayer, Integer> skill3Cooldown = new HashMap<>();
+   private final Map<GamePlayer, String> skill3 = new HashMap<>();
+   private final Map<GamePlayer, Integer> skill3Seconds = new HashMap<>();
 
    public Hunter() {
       super("Hunter", "猎人", ChatColor.GREEN, Material.BOW, (byte)0, ClassesType.STATER, new ClassesInfo.Orientation[]{ClassesInfo.Orientation.REMOTE, ClassesInfo.Orientation.WARRIOR}, ClassesInfo.Difficulty.THREE);
@@ -317,5 +318,51 @@ public class Hunter extends Classes {
          }
       }
 
+   }
+   
+   /**
+    * 获取技能Map，供其他类访问
+    */
+   public Map<GamePlayer, Integer> getSkillMap() {
+       return skill;
+   }
+   
+   public Map<GamePlayer, Integer> getSkill2CooldownMap() {
+       return skill2Cooldown;
+   }
+   
+   public Map<GamePlayer, Integer> getSkill3CooldownMap() {
+       return skill3Cooldown;
+   }
+   
+   public Map<GamePlayer, String> getSkill3Map() {
+       return skill3;
+   }
+   
+   public Map<GamePlayer, Integer> getSkill3SecondsMap() {
+       return skill3Seconds;
+   }
+   
+   /**
+    * 清理指定玩家的所有技能数据
+    * @param gamePlayer 要清理的玩家
+    */
+   public void clearPlayerSkillData(GamePlayer gamePlayer) {
+       skill.remove(gamePlayer);
+       skill2Cooldown.remove(gamePlayer);
+       skill3Cooldown.remove(gamePlayer);
+       skill3.remove(gamePlayer);
+       skill3Seconds.remove(gamePlayer);
+   }
+   
+   /**
+    * 清理所有技能数据，游戏结束时调用
+    */
+   public void clearAllSkillData() {
+       skill.clear();
+       skill2Cooldown.clear();
+       skill3Cooldown.clear();
+       skill3.clear();
+       skill3Seconds.clear();
    }
 }

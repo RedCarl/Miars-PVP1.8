@@ -367,8 +367,28 @@ public class GameManager {
             Bukkit.broadcastMessage(ColorParser.parse(s));
         }
 
+        // 清理所有职业技能数据
+        cleanupAllClassesData();
+        
+        // 清理计分板和玩家管理器数据
+        ScoreBoardManager.getInstance().cleanup();
+        GamePlayerManager.getInstance().clearAllPlayers();
 
         gameInfo.setGameState(GameState.END);
+    }
+    
+    /**
+     * 清理所有职业的技能数据
+     */
+    private void cleanupAllClassesData() {
+        // 清理Hunter职业数据
+        for (Classes classes : ClassesManager.getClasses()) {
+            if (classes instanceof cn.mcarl.miars.megawalls.classes.stater.hunter.Hunter) {
+                cn.mcarl.miars.megawalls.classes.stater.hunter.Hunter hunter = 
+                    (cn.mcarl.miars.megawalls.classes.stater.hunter.Hunter) classes;
+                hunter.clearAllSkillData();
+            }
+        }
     }
 
 
